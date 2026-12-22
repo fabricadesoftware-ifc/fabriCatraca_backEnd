@@ -16,7 +16,10 @@ def show_toolbar(request):
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-nice_key")
 
 MODE = os.getenv("MODE")
-DEBUG = os.getenv("DEBUG", "False") == "True"
+# O Dokku define DOKKU_APP_TYPE no ambiente do app. No servidor, o DEBUG fica
+# sempre desligado, mesmo que a variável DEBUG tenha sido ligada por engano.
+NO_SERVIDOR = bool(os.getenv("DOKKU_APP_TYPE"))
+DEBUG = os.getenv("DEBUG", "False") == "True" and not NO_SERVIDOR
 APPEND_SLASH = False
 BROKER_URL = os.getenv("BROKER_URL", "amqp://rafaelbochi:2012@localhost/fabricapainel")
 ALLOWED_HOSTS = ["*"]
@@ -88,7 +91,6 @@ INSTALLED_APPS = [
     "src.core.control_id_monitor.infra.control_id_monitor_django_app",
     "src.core.uploader",
     "django_celery_results",
-    "debug_toolbar",
     "axes",
 ]
 
@@ -102,10 +104,13 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "debug_toolbar.middleware.DebugToolbarMiddleware",
     "axes.middleware.AxesMiddleware",
 ]
 
+
+if DEBUG:
+    INSTALLED_APPS.append("debug_toolbar")
+    MIDDLEWARE.append("debug_toolbar.middleware.DebugToolbarMiddleware")
 
 ROOT_URLCONF = "django_project.urls"
 
