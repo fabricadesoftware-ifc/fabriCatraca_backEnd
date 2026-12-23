@@ -350,7 +350,15 @@ STATICFILES_STORAGE = "minio_storage.storage.MinioStaticStorage"
 
 # Nome do bucket e criação automática
 MINIO_STORAGE_MEDIA_BUCKET_NAME = "catraca"
-MINIO_STORAGE_AUTO_CREATE_MEDIA_BUCKET = True
+# No Garage o bucket e a permissão são criados pelo administrador, fora da aplicação
+MINIO_STORAGE_AUTO_CREATE_MEDIA_BUCKET = (
+    os.getenv("MINIO_STORAGE_AUTO_CREATE_MEDIA_BUCKET", "False") == "True"
+)
+MINIO_STORAGE_ASSUME_MEDIA_BUCKET_EXISTS = not MINIO_STORAGE_AUTO_CREATE_MEDIA_BUCKET
+# Região usada na assinatura; no Garage é "garage"
+MINIO_STORAGE_REGION = os.getenv("MINIO_STORAGE_REGION") or None
+# Fotos de pessoas: o link é assinado e expira, em vez de ser público
+MINIO_STORAGE_MEDIA_USE_PRESIGNED = True
 
 BIOMETRIC_DEVICE_API_KEY = os.getenv(
     "BIOMETRIC_DEVICE_API_KEY",
